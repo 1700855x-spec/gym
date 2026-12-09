@@ -96,6 +96,17 @@ svg.ch{width:100%;height:auto;display:block}
 .toast{position:fixed;left:50%;top:calc(12px + var(--sat));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:90;font-size:14px}
 label.f{display:block;font-size:13px;color:var(--mut);margin:0 0 5px}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+.thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#fff;border:1.5px solid var(--line)}
+.ph{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#fff;border:1.5px solid var(--line)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.ph img+img{animation:swap 2.6s steps(1) infinite}
+@keyframes swap{0%{opacity:0}50%{opacity:1}}
+.ph .tag{position:absolute;left:8px;bottom:8px;background:rgba(29,34,37,.75);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px}
+.steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:p}
+.steps li{counter-increment:p;position:relative;padding:0 0 10px 34px;font-size:15px}
+.steps li::before{content:counter(p);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:700 15px/24px var(--num);text-align:center}
+.tip{background:#FBF3D9;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.ph img+img{animation:none;opacity:0}}
 </style>
 </head>
 <body>
@@ -142,6 +153,86 @@ const BASE = [
 ['Caminadora','Cardio','Máquina','time'],['Bicicleta','Cardio','Máquina','time'],['Elíptica','Cardio','Máquina','time'],['Escaladora','Cardio','Máquina','time'],['Saltar la cuerda','Cardio','Otro','time'],
 ['Kettlebell swing','Cuerpo completo','Kettlebell'],['Burpees','Cuerpo completo','Peso corporal','reps']
 ].map((a, i) => ({id: 'x' + String(i + 1).padStart(2, '0'), name: a[0] + ' (' + a[2] + ')', muscle: a[1], equip: a[2], type: a[3] || 'weight'}));
+
+/* Guía para principiantes: pasos y un consejo de seguridad por ejercicio */
+const GUIA = {
+x01: [['Acuéstate en el banco con los ojos debajo de la barra y los pies firmes en el piso.', 'Agarra la barra un poco más abierto que tus hombros, sácala del soporte y bájala despacio hasta rozar la mitad del pecho.', 'Empuja hacia arriba hasta estirar los brazos.'], 'Usa a alguien que te cuide (spotter) cuando subas de peso. No rebotes la barra en el pecho.'],
+x02: [['Siéntate con una mancuerna en cada muslo y acuéstate llevándolas al pecho.', 'Empuja las mancuernas hacia arriba hasta que casi se toquen.', 'Bájalas despacio hasta que los codos queden un poco por debajo del banco.'], 'Los codos van a unos 45° del cuerpo, no totalmente abiertos.'],
+x03: [['Pon el banco inclinado (unos 30–45°) y acuéstate con la barra sobre los ojos.', 'Baja la barra a la parte alta del pecho, cerca de las clavículas.', 'Empuja hacia arriba sin despegar la espalda del banco.'], 'Trabaja más la parte de arriba del pecho; usa menos peso que en el press plano.'],
+x04: [['Banco inclinado, una mancuerna en cada mano a la altura del pecho.', 'Empuja hacia arriba hasta casi juntarlas.', 'Baja controlando hasta sentir que se estira el pecho.'], 'Mantén los pies en el piso y la espalda apoyada todo el tiempo.'],
+x05: [['Asegura las piernas en el banco declinado y acuéstate.', 'Baja la barra a la parte baja del pecho.', 'Empuja hacia arriba hasta estirar los brazos.'], 'Pide ayuda para sacar y regresar la barra: en esta posición es más difícil.'],
+x06: [['Acostado, sube las mancuernas sobre el pecho con las palmas viéndose.', 'Con los codos un poco doblados, abre los brazos en arco hacia los lados.', 'Regresa por el mismo arco, como si abrazaras un árbol.'], 'No bajes más allá de la altura de tus hombros y usa peso ligero.'],
+x07: [['Ponte en medio de las poleas altas con un agarre en cada mano y un pie adelante.', 'Con los codos un poco doblados, junta las manos al frente y abajo.', 'Regresa despacio hasta sentir que se estira el pecho.'], 'El movimiento sale del hombro: los codos casi no se doblan ni se estiran.'],
+x08: [['Ajusta el asiento para que los agarres queden a la altura del pecho.', 'Junta los brazos al frente apretando el pecho.', 'Abre despacio sin dejar que las placas choquen.'], 'Espalda pegada al respaldo todo el tiempo.'],
+x09: [['Ajusta el asiento para que los agarres queden a la mitad del pecho.', 'Empuja al frente hasta casi estirar los brazos.', 'Regresa despacio.'], 'Buen ejercicio para empezar: la máquina guía el movimiento.'],
+x10: [['Apóyate en las barras paralelas con los brazos estirados.', 'Inclínate un poco al frente y baja doblando los codos hasta que estén a 90°.', 'Empuja hasta estirar los brazos.'], 'Si aún no puedes, usa la máquina asistida o haz menos profundidad.'],
+x11: [['Manos en el piso un poco más abiertas que tus hombros y cuerpo en línea recta.', 'Baja el pecho casi al piso doblando los codos.', 'Empuja hasta estirar los brazos.'], 'Si cuesta mucho, apóyate en las rodillas o en un banco.'],
+x12: [['Cuélgate de la barra con las palmas hacia el frente, un poco más abierto que los hombros.', 'Jala tu cuerpo hasta que la barbilla pase la barra.', 'Baja despacio hasta estirar los brazos.'], 'Si no sale ninguna, usa la máquina asistida o una liga.'],
+x13: [['Siéntate y ajusta el soporte de las piernas. Agarra la barra abierta.', 'Jala la barra hacia la parte alta del pecho sacando el pecho.', 'Sube despacio hasta estirar los brazos.'], 'No jales detrás de la nuca ni te balancees hacia atrás.'],
+x14: [['De pie con la barra, dobla un poco las rodillas e inclínate al frente con la espalda recta.', 'Jala la barra hacia el ombligo juntando los omóplatos.', 'Bájala despacio.'], 'Espalda recta siempre; si se te encorva, baja el peso.'],
+x15: [['Apoya una rodilla y una mano en el banco; la mancuerna en la otra mano.', 'Jala la mancuerna hacia la cadera, con el codo pegado al cuerpo.', 'Bájala hasta estirar el brazo.'], 'Mantén la espalda plana como mesa.'],
+x16: [['Siéntate con los pies apoyados y agarra el maneral con los brazos estirados.', 'Jala hacia el abdomen juntando los omóplatos.', 'Regresa estirando los brazos sin encorvarte.'], 'No te balancees hacia atrás para mover más peso.'],
+x17: [['Ajusta el asiento para que el pecho quede apoyado y los agarres a tu alcance.', 'Jala hacia ti juntando los omóplatos.', 'Regresa despacio.'], 'Buen ejercicio para empezar: la máquina cuida tu postura.'],
+x18: [['Pies a lo ancho de la cadera con la barra sobre la mitad del pie.', 'Agarra la barra, pecho arriba y espalda recta, y levántate empujando el piso con las piernas.', 'Baja la barra pegada a las piernas, llevando la cadera atrás.'], 'Ejercicio técnico: aprende con poco peso y, si puedes, con un entrenador.'],
+x19: [['De pie frente a la polea alta, agarra la barra con los brazos estirados.', 'Baja la barra en arco hasta los muslos sin doblar los codos.', 'Sube despacio.'], 'Inclínate un poco al frente y mantén los brazos casi rectos.'],
+x20: [['Acomódate en el aparato con la cadera en el cojín y los pies sujetos.', 'Baja el tronco doblándote por la cadera.', 'Sube hasta quedar en línea recta, sin pasarte hacia atrás.'], 'Hazlo lento: es para fortalecer la espalda baja, no para lanzarte.'],
+x21: [['De pie, la barra a la altura de las clavículas y las manos un poco más abiertas que los hombros.', 'Empuja la barra sobre la cabeza hasta estirar los brazos.', 'Bájala a la altura de la barbilla.'], 'Aprieta abdomen y glúteos para no arquear la espalda.'],
+x22: [['Sentado con respaldo, las mancuernas a la altura de las orejas.', 'Empuja hacia arriba hasta casi juntarlas.', 'Baja despacio.'], 'No choques las mancuernas arriba y no arquees la espalda.'],
+x23: [['Ajusta el asiento para que los agarres queden a la altura de los hombros.', 'Empuja hacia arriba hasta casi estirar los brazos.', 'Regresa despacio.'], 'Buen ejercicio para empezar antes de usar barra.'],
+x24: [['De pie con una mancuerna en cada mano a los lados.', 'Sube los brazos a los lados hasta la altura de los hombros, con los codos un poco doblados.', 'Baja despacio.'], 'Usa poco peso: si tienes que balancearte, es demasiado.'],
+x25: [['Ponte de lado a la polea baja y agárrala con la mano más lejana.', 'Sube el brazo hacia el lado hasta la altura del hombro.', 'Baja despacio.'], 'La polea mantiene la tensión todo el recorrido; empieza ligero.'],
+x26: [['De pie con las mancuernas frente a los muslos.', 'Sube un brazo al frente hasta la altura de los hombros.', 'Bájalo y repite con el otro.'], 'No eches el cuerpo hacia atrás para subirlas.'],
+x27: [['Sentado en la orilla del banco, inclínate al frente con el pecho casi en las piernas.', 'Abre los brazos hacia los lados, con los codos un poco doblados.', 'Baja despacio.'], 'Trabaja la parte de atrás del hombro: con muy poco peso basta.'],
+x28: [['Polea alta con cuerda; agarra un extremo con cada mano.', 'Jala la cuerda hacia tu cara abriendo los codos hacia afuera.', 'Regresa estirando los brazos.'], 'Ideal para cuidar los hombros; hazlo lento y sin peso de más.'],
+x29: [['Siéntate viendo hacia el respaldo de la máquina de pec deck.', 'Abre los brazos hacia atrás apretando los omóplatos.', 'Regresa despacio.'], 'Mantén el pecho pegado al respaldo.'],
+x30: [['De pie con una mancuerna en cada mano a los lados.', 'Sube los hombros hacia las orejas.', 'Bájalos despacio.'], 'Sube y baja en línea recta; no gires los hombros.'],
+x31: [['De pie con la barra frente a los muslos y los brazos estirados.', 'Sube los hombros hacia las orejas.', 'Bájalos despacio.'], 'Los brazos no se doblan: solo se mueven los hombros.'],
+x32: [['De pie, agarra la barra con las palmas hacia el frente, a lo ancho de los hombros.', 'Sube la barra doblando los codos, sin moverlos de su lugar.', 'Bájala despacio hasta estirar los brazos.'], 'No te balancees; si necesitas impulso, baja el peso.'],
+x33: [['De pie con una mancuerna en cada mano y las palmas al frente.', 'Sube las mancuernas doblando los codos.', 'Bájalas despacio.'], 'Codos pegados al cuerpo todo el tiempo.'],
+x34: [['De pie con las mancuernas a los lados y las palmas viéndose entre sí.', 'Sube doblando los codos sin girar las muñecas.', 'Baja despacio.'], 'Trabaja bíceps y antebrazo; es buen ejercicio para empezar.'],
+x35: [['Siéntate con los brazos apoyados en el cojín inclinado.', 'Sube doblando los codos.', 'Baja despacio hasta casi estirar los brazos.'], 'No estires de golpe al final: protege el codo.'],
+x36: [['De pie frente a la polea baja con la barra recta.', 'Sube la barra doblando los codos.', 'Baja despacio.'], 'La polea hace que el esfuerzo sea parejo todo el recorrido.'],
+x37: [['Sentado, apoya el codo en la parte interna del muslo.', 'Sube la mancuerna hacia el hombro.', 'Baja despacio hasta estirar el brazo.'], 'Solo se mueve el antebrazo.'],
+x38: [['De pie frente a la polea alta con la cuerda, codos pegados al cuerpo.', 'Empuja hacia abajo hasta estirar los brazos, abriendo un poco la cuerda al final.', 'Sube despacio hasta que los antebrazos queden paralelos al piso.'], 'Los codos no se mueven de su lugar. Buen ejercicio para empezar.'],
+x39: [['Acostado con la barra sobre el pecho y los brazos estirados.', 'Dobla los codos y baja la barra hacia la frente.', 'Estira los brazos para subirla.'], 'Usa poco peso y pide ayuda: la barra pasa cerca de tu cara.'],
+x40: [['Sentado o de pie, toma una mancuerna con las dos manos sobre la cabeza.', 'Bájala detrás de la cabeza doblando los codos.', 'Súbela estirando los brazos.'], 'Codos apuntando al frente, no abiertos.'],
+x41: [['Inclínate al frente con una mano en el banco y el codo pegado al costado.', 'Estira el brazo hacia atrás.', 'Regresa despacio.'], 'El codo no se mueve; solo el antebrazo.'],
+x42: [['Acostado en el banco, agarra la barra a lo ancho de los hombros.', 'Bájala al pecho con los codos pegados al cuerpo.', 'Empuja hasta estirar los brazos.'], 'No juntes demasiado las manos: te pueden doler las muñecas.'],
+x43: [['Manos en la orilla de un banco detrás de ti y piernas al frente.', 'Baja el cuerpo doblando los codos hasta 90°.', 'Empuja para subir.'], 'Con las rodillas dobladas es más fácil.'],
+x44: [['Sentado, apoya los antebrazos en los muslos con las palmas hacia arriba.', 'Sube la mancuerna doblando solo la muñeca.', 'Baja despacio.'], 'Movimiento corto y con poco peso.'],
+x45: [['Barra sobre la parte alta de la espalda y pies a lo ancho de los hombros.', 'Baja como si te sentaras en una silla, con el pecho arriba.', 'Sube empujando el piso con todo el pie.'], 'Las rodillas siguen la dirección de las puntas de los pies. Aprende primero sin peso o con la goblet.'],
+x46: [['Barra apoyada al frente sobre los hombros, codos altos.', 'Baja con el tronco lo más derecho posible.', 'Sube empujando con las piernas.'], 'Más técnica que la sentadilla normal; empieza ligero.'],
+x47: [['Sostén una mancuerna pegada al pecho con las dos manos.', 'Baja como si te sentaras, con los codos entre las rodillas.', 'Sube empujando el piso.'], 'La mejor forma de aprender a hacer sentadilla.'],
+x48: [['Siéntate con la espalda apoyada y los pies a lo ancho de la cadera en la plataforma.', 'Quita los seguros y baja doblando las rodillas.', 'Empuja hasta casi estirar las piernas.'], 'Nunca bloquees las rodillas al final y no despegues la cadera del asiento.'],
+x49: [['Ajusta el asiento para que la rodilla quede en el eje de la máquina.', 'Estira las piernas hasta arriba.', 'Baja despacio.'], 'Fácil de aprender; sube y baja controlando.'],
+x50: [['Espalda apoyada en el respaldo y hombros bajo los cojines.', 'Quita los seguros y baja doblando las rodillas.', 'Empuja para subir.'], 'Pies a la mitad de la plataforma.'],
+x51: [['De pie con una mancuerna en cada mano.', 'Da un paso largo al frente y baja hasta que las dos rodillas estén a 90°.', 'Empuja con el pie de adelante para regresar.'], 'La rodilla de adelante no debe pasar mucho la punta del pie.'],
+x52: [['Pon el empeine del pie de atrás sobre un banco y da un paso al frente.', 'Baja doblando la rodilla de adelante.', 'Sube empujando con esa pierna.'], 'Empieza sin peso hasta tener equilibrio.'],
+x53: [['De pie con la barra frente a los muslos y las rodillas un poco dobladas.', 'Lleva la cadera hacia atrás y baja la barra pegada a las piernas hasta media espinilla.', 'Sube apretando los glúteos.'], 'Espalda recta siempre; vas a sentir que se estira la parte de atrás de la pierna.'],
+x54: [['Acuéstate boca abajo con el cojín detrás de los tobillos.', 'Dobla las rodillas llevando los talones hacia los glúteos.', 'Baja despacio.'], 'No levantes la cadera del banco.'],
+x55: [['Siéntate con el cojín detrás de los tobillos y asegura el de las piernas.', 'Dobla las rodillas hacia abajo.', 'Regresa despacio.'], 'Fácil de aprender; mantén la espalda apoyada.'],
+x56: [['Barra sobre la espalda y rodillas un poco dobladas.', 'Inclínate al frente llevando la cadera atrás.', 'Sube apretando los glúteos.'], 'Avanzado para la espalda baja: empieza con la barra sola.'],
+x57: [['Siéntate en el piso con la espalda alta apoyada en un banco y la barra sobre la cadera.', 'Empuja la cadera hacia arriba hasta que el cuerpo quede recto de rodillas a hombros.', 'Baja despacio.'], 'Usa un cojín en la barra para que no lastime.'],
+x58: [['Pon el tobillo en la polea baja y sujétate de la máquina.', 'Lleva la pierna hacia atrás apretando el glúteo.', 'Regresa despacio.'], 'No arquees la espalda baja; el movimiento es corto.'],
+x59: [['Siéntate en la máquina con los cojines por fuera de las rodillas.', 'Abre las piernas.', 'Ciérralas despacio.'], 'Fácil de aprender; controla la bajada.'],
+x60: [['Acostado boca arriba con las rodillas dobladas y los pies en el piso.', 'Sube la cadera apretando los glúteos.', 'Baja despacio.'], 'Buen ejercicio para empezar y calentar.'],
+x61: [['De pie en la máquina con la punta de los pies en el escalón.', 'Sube en puntitas lo más alto que puedas.', 'Baja hasta sentir que se estira la pantorrilla.'], 'Hazlo lento, sin rebotar.'],
+x62: [['Sentado con el cojín sobre las rodillas y la punta de los pies en el escalón.', 'Sube los talones.', 'Baja despacio.'], 'Recorrido completo, sin rebotar.'],
+x63: [['Acostado con las rodillas dobladas y las manos en el pecho o junto a la cabeza.', 'Sube los hombros del piso apretando el abdomen.', 'Baja despacio.'], 'No jales la cabeza con las manos.'],
+x64: [['Apóyate en los antebrazos y la punta de los pies.', 'Mantén el cuerpo en línea recta, de la cabeza a los talones.', 'Aguanta el tiempo que te pongas de meta.'], 'Si se te cae la cadera, descansa o apoya las rodillas.'],
+x65: [['Cuélgate de la barra con los brazos estirados.', 'Sube las piernas (rectas o dobladas) hasta la altura de la cadera.', 'Bájalas despacio sin balancearte.'], 'Con las rodillas dobladas es más fácil.'],
+x66: [['Hincado frente a la polea alta, sostén la cuerda a los lados de la cabeza.', 'Dóblate hacia abajo apretando el abdomen.', 'Regresa despacio.'], 'La cadera no se mueve; se dobla el tronco.'],
+x67: [['Hincado, sostén la rueda frente a ti.', 'Rueda hacia el frente estirando el cuerpo lo que puedas.', 'Regresa apretando el abdomen.'], 'Avanzado: empieza con recorridos cortos para cuidar la espalda baja.'],
+x68: [['Sentado, inclínate un poco hacia atrás con las rodillas dobladas.', 'Gira el tronco de un lado al otro.', 'Mantén el abdomen apretado.'], 'Puedes sostener un disco o mancuerna cuando ya lo domines.'],
+x69: [['Súbete y empieza a caminar lento.', 'Sube la velocidad o la inclinación poco a poco.', 'Al terminar, baja el ritmo antes de bajarte.'], 'Engancha el clip de seguridad a tu ropa.'],
+x70: [['Ajusta el asiento para que la rodilla quede apenas doblada abajo.', 'Pedalea a un ritmo cómodo.', 'Sube la resistencia poco a poco.'], 'Buena opción si te molestan las rodillas al correr.'],
+x71: [['Súbete con los pies en los pedales y toma los manerales.', 'Empuja y jala con brazos y piernas a un ritmo constante.', 'Ajusta la resistencia a tu nivel.'], 'De bajo impacto, ideal para empezar.'],
+x72: [['Súbete y sujétate ligeramente de los barandales.', 'Sube los escalones a un ritmo cómodo.', 'Aumenta la velocidad poco a poco.'], 'No te recargues en los barandales con todo tu peso.'],
+x73: [['Sostén la cuerda con los codos pegados al cuerpo.', 'Gírala con las muñecas y salta lo justo para que pase.', 'Mantén un ritmo constante.'], 'Salta en las puntas de los pies, no en los talones.'],
+x74: [['Pies un poco más abiertos que los hombros y la pesa en el piso frente a ti.', 'Lleva la cadera atrás y luego empuja fuerte al frente para que la pesa suba hasta el pecho.', 'Deja que baje entre las piernas y repite.'], 'La fuerza sale de la cadera, no de los brazos. Aprende con poco peso.'],
+x75: [['De pie, baja a cuclillas y apoya las manos en el piso.', 'Lanza los pies hacia atrás a posición de lagartija y regrésalos.', 'Levántate y da un pequeño salto.'], 'Hazlo sin el salto o sin la lagartija si estás empezando.']
+};
+const FOTOS = new Set(["x01", "x02", "x03", "x04", "x05", "x06", "x07", "x08", "x09", "x10", "x11", "x12", "x13", "x14", "x15", "x16", "x17", "x18", "x19", "x20", "x21", "x22", "x23", "x24", "x25", "x26", "x27", "x28", "x29", "x30", "x31", "x32", "x33", "x34", "x35", "x36", "x37", "x38", "x39", "x40", "x41", "x42", "x43", "x44", "x45", "x46", "x47", "x48", "x49", "x50", "x51", "x52", "x53", "x54", "x55", "x56", "x57", "x58", "x59", "x60", "x61", "x62", "x63", "x64", "x65", "x66", "x67", "x68", "x69", "x70", "x71", "x72", "x73", "x74"]);
 
 /* ---------- datos locales + sincronización con Google Sheets ---------- */
 let db = ld('gym.db', {});
@@ -239,7 +330,13 @@ const IC = {
 };
 /* color de disco por músculo, para distinguir ejercicios de un vistazo */
 const DISC = {Pecho: '#D33A2C', Espalda: '#2F5BD3', Hombros: '#E3B11F', Trapecio: '#E3B11F', 'Bíceps': '#23955A', 'Tríceps': '#23955A', Antebrazos: '#23955A', Abdomen: '#6B7377', 'Cuádriceps': '#24292C', Isquiotibiales: '#24292C', 'Glúteos': '#24292C', Pantorrillas: '#24292C', Cardio: '#6B7377', 'Cuerpo completo': '#6B7377'};
-const disc = e => `<span class="disc" style="background:${DISC[e.muscle] || '#6B7377'}">${esc(e.name[0])}</span>`;
+const disc = e => FOTOS.has(e.id) ? `<img class="thumb" src="img/${e.id}-0.jpg" alt="" loading="lazy">` : `<span class="disc" style="background:${DISC[e.muscle] || '#6B7377'}">${esc(e.name[0])}</span>`;
+function howHtml(e){
+  const g = GUIA[e.id];
+  const ph = FOTOS.has(e.id) ? `<div class="ph"><img src="img/${e.id}-0.jpg" alt="Posición inicial de ${esc(e.name)}"><img src="img/${e.id}-1.jpg" alt="Posición final de ${esc(e.name)}"></div><div class="xs mut" style="margin-top:6px">La foto cambia entre el inicio y el final del movimiento.</div>` : '';
+  if (!g && !ph) return e.custom ? '<div class="sm mut">Es un ejercicio que creaste tú, así que no tiene guía.</div>' : '';
+  return ph + (g ? `<ol class="steps">${g[0].map(p => `<li>${esc(p)}</li>`).join('')}</ol><div class="tip"><b>Ojo:</b> ${esc(g[1])}</div>` : '');
+}
 
 /* ---------- rutinas de ejemplo ---------- */
 const TEMPLATES = [
@@ -358,7 +455,7 @@ function exBlock(ex, xi){
     const fields = t === 'time' ? [inp('sec')] : [inp('kg'), inp('reps')];
     return `<tr class="${s.done ? 'done' : ''}"><td><button class="stype ${s.type}" data-stype="${xi}.${si}" aria-label="Tipo de serie">${setLabel(ex.sets, si)}</button></td><td class="prev">${p ? esc(setText(p, t).replace(' reps', '')) : '–'}</td>${fields.map(f => `<td>${f}</td>`).join('')}<td><button class="tick" data-tick="${xi}.${si}" aria-label="Marcar serie hecha">${IC.check}</button></td></tr>`;
   }).join('');
-  return `<div class="ex"><div class="row">${disc(e)}<div class="sp nm" data-open-e="${e.id}" role="button">${esc(e.name)}</div><button data-exmenu="${xi}" aria-label="Opciones del ejercicio">${IC.dots}</button></div>
+  return `<div class="ex"><div class="row">${disc(e)}<div class="sp"><div class="nm" data-open-e="${e.id}" role="button">${esc(e.name)}</div>${GUIA[e.id] ? `<button class="link xs" data-how="${e.id}">Cómo se hace</button>` : ''}</div><button data-exmenu="${xi}" aria-label="Opciones del ejercicio">${IC.dots}</button></div>
   <div class="row xs mut" style="margin:8px 0 2px"><input data-exnote="${xi}" value="${esc(ex.notes)}" placeholder="Nota" style="padding:6px 10px;font-size:14px;border-width:1px" class="sp"><button class="pill" data-rest="${xi}" style="margin:0">Descanso ${ex.rest ? fmtSec(ex.rest) : 'apagado'}</button></div>
   <table class="sets"><tr><th style="width:36px">Serie</th><th>La vez pasada</th>${cols.map(c => `<th style="width:${t === 'time' ? 96 : 62}px">${c}</th>`).join('')}<th style="width:44px"></th></tr>${rows}</table>
   <button class="btn full sm" data-add-set="${xi}" style="margin-top:4px">Agregar serie</button></div>`;
@@ -408,12 +505,13 @@ function pickExercises(onDone, multi = true){
     d.querySelector('#pm').innerHTML = ['', ...MUSC].map(m => `<button class="pill ${m === mus ? 'on' : ''}" data-m="${esc(m)}">${m || 'Todos'}</button>`).join('');
     const nq = fold(q);
     const L = exercises().filter(e => (!mus || e.muscle === mus) && (!nq || fold(e.name).includes(nq)));
-    d.querySelector('#pl').innerHTML = L.map(e => `<div class="it" data-pick="${e.id}" role="button">${disc(e)}<div class="sp"><div>${esc(e.name)}</div><div class="xs mut">${esc(e.muscle)}</div></div>${multi ? `<span class="chk ${sel.includes(e.id) ? 'on' : ''}"></span>` : ''}</div>`).join('') || '<div class="empty">No hay resultados</div>';
+    d.querySelector('#pl').innerHTML = L.map(e => `<div class="it" data-pick="${e.id}" role="button">${disc(e)}<div class="sp"><div>${esc(e.name)}</div><div class="xs mut">${esc(e.muscle)}${GUIA[e.id] ? ' <button class="link xs" data-phow="' + e.id + '">Ver cómo se hace</button>' : ''}</div></div>${multi ? `<span class="chk ${sel.includes(e.id) ? 'on' : ''}"></span>` : ''}</div>`).join('') || '<div class="empty">No hay resultados</div>';
     const ok = d.querySelector('[data-ok]'); if (ok) ok.textContent = sel.length ? 'Agregar (' + sel.length + ')' : 'Agregar';
   };
   d.querySelector('#pq').oninput = e => { q = e.target.value; draw(); };
   d.addEventListener('click', e => {
     const m = e.target.closest('[data-m]'); if (m) { mus = m.dataset.m; draw(); return; }
+    const hw = e.target.closest('[data-phow]'); if (hw) { e.stopPropagation(); const x = exById(hw.dataset.phow); sheet(x.name, howHtml(x) + '<button class="btn dark full" data-close style="margin-top:14px">Regresar</button>'); return; }
     const p = e.target.closest('[data-pick]'); if (p) { const id = p.dataset.pick; if (!multi) { d.remove(); onDone([id]); return; } sel = sel.includes(id) ? sel.filter(x => x !== id) : sel.concat(id); draw(); return; }
     if (e.target.closest('[data-newex]')) editExercise(null, ex => { sel.push(ex.id); draw(); });
   });
@@ -503,7 +601,9 @@ function vExercise(id){
   const recRow = (a, b) => `<div class="row" style="padding:6px 0"><span class="sp">${a}</span><b class="n" style="font-size:22px">${b}</b></div>`;
   return `<div class="row" style="margin:6px 0 4px"><button class="link" data-back>‹ Atrás</button><span class="sp"></span>${e.custom ? `<button class="link" data-editex="${id}">Editar</button>` : ''}</div>
   <div class="row" style="margin:10px 0 2px">${disc(e)}<h1 style="margin:0" class="sp">${esc(e.name)}</h1></div><div class="sm mut">${esc(e.muscle)}, ${esc(e.equip.toLowerCase())}</div>
-  ${hist.length ? `<div class="box" style="margin-top:14px"><div style="margin-bottom:6px">${metrics.map(m => `<button class="pill ${m[0] === exMetric ? 'on' : ''}" data-metric="${m[0]}">${m[1]}</button>`).join('')}</div>${lineChart(pts, fmt)}</div>
+  ${howHtml(e) ? `<h2>Cómo se hace</h2><div class="box">${howHtml(e)}</div>` : ''}
+  ${hist.length ? '<h2>Tu progreso</h2>' : ''}
+  ${hist.length ? `<div class="box"><div style="margin-bottom:6px">${metrics.map(m => `<button class="pill ${m[0] === exMetric ? 'on' : ''}" data-metric="${m[0]}">${m[1]}</button>`).join('')}</div>${lineChart(pts, fmt)}</div>
   <h2>Tus récords</h2><div class="box">${t === 'weight' ? recRow('Peso más alto', fmtKg(r.kg)) + recRow('1RM estimado', fmtKg(r.e1rm)) + recRow('Mejor serie (kg × reps)', fmtKg(r.vol)) : t === 'reps' ? recRow('Más repeticiones', r.reps) : recRow('Más tiempo', fmtSec(r.sec))}</div>
   <h2>Cada vez que lo hiciste</h2>${hist.map(w => `<div class="box" data-open-w="${w.id}" role="button"><div class="b sm">${esc(w.title)}</div><div class="xs mut" style="margin-bottom:6px">${fmtDate(w.start)}</div>${w.exercises.filter(x => x.exId === id).map(x => doneSets(x).map((s, i) => `<div class="row"><span class="n mut" style="width:24px;font-size:17px">${setLabel(x.sets, i)}</span><span class="n" style="font-size:19px">${setText(s, t)}</span></div>`).join('')).join('')}</div>`).join('')}`
   : `<div class="empty">Cuando lo hagas en un entrenamiento, aquí verás tu progreso y tus récords.</div>`}`;
@@ -550,7 +650,8 @@ function vMe(){
   <div class="box"><div class="b" style="margin-bottom:4px">Guardar en Google Sheets (opcional)</div><div class="sm mut" style="margin-bottom:10px">Sin esto, todo se guarda solo en este teléfono. Con tu propia hoja de Google tienes lo mismo en el celular y en la compu.</div>
   <form id="cf"><label class="f">URL de tu Apps Script (termina en /exec)</label><input id="cu" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg.url || '')}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" inputmode="url" style="margin-bottom:10px">
   <label class="f">Clave</label><input id="ct" placeholder="La que te dio setup()" value="${esc(cfg.token || '')}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" style="margin-bottom:10px"><button class="btn dark full" type="submit">${cfg.url ? 'Volver a conectar' : 'Conectar'}</button></form>
-  <div id="syncst" class="sync${/No se pudo|no coincide/.test(syncState) ? ' err' : ''}" style="margin-top:8px">${esc(syncState || (cfg.url ? '' : 'Sin conectar: todo se guarda en este teléfono.'))}</div>${cfg.url ? '<button class="link sm" data-disconnect style="margin-top:8px">Desconectar</button>' : ''}</div>`;
+  <div id="syncst" class="sync${/No se pudo|no coincide/.test(syncState) ? ' err' : ''}" style="margin-top:8px">${esc(syncState || (cfg.url ? '' : 'Sin conectar: todo se guarda en este teléfono.'))}</div>${cfg.url ? '<button class="link sm" data-disconnect style="margin-top:8px">Desconectar</button>' : ''}</div>
+  <div class="xs mut" style="margin:14px 0 0">Fotos de ejercicios: Free Exercise DB, de dominio público.</div>`;
 }
 
 /* ---------- eventos ---------- */
@@ -574,6 +675,7 @@ document.addEventListener('click', e => {
     {t: 'Guardar como rutina', f: () => editRoutine(null, routineFromWorkout(w))},
     {t: 'Cambiar nombre', f: () => { sheet('Cambiar nombre', `<input id="wn" value="${esc(w.title)}">`, {right: 'Guardar', onOk: d => { w.title = d.querySelector('#wn').value.trim() || w.title; put(w); render(); }}); }},
     {t: 'Eliminar entrenamiento', bad: true, f: () => confirmBox('¿Eliminar este entrenamiento? No se puede deshacer.', 'Eliminar', () => { del(w.id); view = null; render(); })}]); }
+  if (D.how) { const ex = exById(D.how); return sheet(ex.name, howHtml(ex) + '<button class="btn dark full" data-close style="margin-top:14px">Entendido</button>'); }
   if (D.newex2 !== undefined) return editExercise(null);
   if (D.editex) return editExercise(D.editex);
   if (D.exm !== undefined) { exM = D.exm; return render(); }
